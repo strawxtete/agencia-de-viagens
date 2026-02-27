@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Users {
+  id         Int       @id @default(autoincrement())
+  nome       String
+  cpf        String    @unique
+  nascimento DateTime
+  sexo       String?
+  estado     String
+  celular    String
+  email      String    @unique
+  senha      String
+  createdAt  DateTime  @default(now())
+  is_admin   Boolean   @default(false)
+  compras    Compras[]
+}
+
+model Destinos {
+  id        Int       @id @default(autoincrement())
+  imagem    String
+  nome      String
+  avaliacao String
+  reviews   Int // Alterado de String para Int
+  descricao String
+  preco     Float
+  compras   Compras[]
+}
+
+model Compras {
+  numeroCompra Int      @id @default(autoincrement())
+  cliente      Users    @relation(fields: [clienteId], references: [id])
+  clienteId    Int
+  destino      Destinos @relation(fields: [destinoId], references: [id])
+  destinoId    Int // Relacionamento com Destinos pelo campo 'id'
+  quantidade   Int
+  data         DateTime
+}
